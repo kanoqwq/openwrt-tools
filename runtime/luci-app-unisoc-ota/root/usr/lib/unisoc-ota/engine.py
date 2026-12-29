@@ -35,7 +35,7 @@ INDEX_RUNTIME = 'ota/release-index.json'
 # overwritten by release diffs. APK metadata uses explicit per-package merging.
 PROTECTED = ('lib/firmware', 'lib/apk', 'usr/lib/opkg', 'usr/lib/apk',
              'opt/e5/vendor', 'opt/e5/firmware', 'opt/e5/nv', 'opt/e5/android',
-             'opt/mu300/vendor', 'opt/mu300/firmware', 'opt/mu300/nv',
+             'opt/mu300/vendor', 'opt/mu300/firmware', 'opt/mu300/nv', 'opt/mu300/android',
              'etc/e5-nv', 'etc/unisoc-ota', 'etc/uci-defaults')
 # Retained as an empty API alias for older desktop imports, not a scope gate.
 OFFLINE_ONLY = ()
