@@ -67,6 +67,8 @@ def mu_release(root, version, files=None, boot=b'boot'):
 class FormatTests(unittest.TestCase):
     def test_protected_state(self):
         for path in ('etc/config/wireless','etc/shadow','lib/firmware/modem.bin','etc/e5/release.json',
+                     'opt/mu300/android', 'opt/mu300/android/vendor/bin/modem_control',
+                     'opt/mu300/android/dev-properties/properties_serial',
                      'var/traffic.db','root/file','lib/apk/db/installed',
                      'opt/e5/nv/l_fixnv1.bin','etc/e5-nv/source.json','etc/e5-nv/backups/example'):
             self.assertTrue(protected(path), path)
@@ -75,6 +77,17 @@ class FormatTests(unittest.TestCase):
         self.assertFalse(protected('www/luci-static/resources/view/mu300/locks.js'))
         self.assertFalse(protected('lib/modules/current/wifi.ko'))
         self.assertFalse(protected('usr/lib/unisoc-ota/engine.py'))
+
+    def test_generic_mu300_release_keeps_device_android_runtime(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            runtime = 'opt/mu300/android/vendor/bin/modem_control'
+            mu_release(root/'old', 'mu300-r1', {'usr/lib/test': b'old', runtime: b'old runtime'})
+            mu_release(root/'new', 'mu300-r2', {'usr/lib/test': b'new'})
+            plan = analyze(root/'old', root/'new')
+            self.assertTrue(plan['can_export'], plan['blockers'])
+            self.assertIn(runtime, plan['manifest']['preserved'])
+            self.assertNotIn(runtime, {op['path'] for op in plan['manifest']['operations']})
 
     def test_path_traversal(self):
         for name in ('../etc/shadow','/etc/shadow','usr//lib/x','usr/./a','usr/a/../x','usr\\lib\\x','usr/x\0y'):
